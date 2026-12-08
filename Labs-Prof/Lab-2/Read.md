@@ -49,7 +49,7 @@
 
 ### R25 (новый линк к Чокурдаху)
 
-```cisco
+```
 configure terminal
 interface e0/1
  description to-R28-e0/1
@@ -61,7 +61,7 @@ write memory
 
 ### R28 (Чокурдах)
 
-```cisco
+```
 configure terminal
 
 ! --- Второй линк к провайдеру ---
@@ -111,7 +111,7 @@ write memory
 
 ### R27 (Лабытнанги): маршрут по умолчанию
 
-```cisco
+```
 configure terminal
 ip route 0.0.0.0 0.0.0.0 10.0.22.1
 end
@@ -124,7 +124,7 @@ Next-hop `10.0.22.1` — это R25 e0/3, единственный линк Ла
 
 ### 1. Состояние IP SLA и track на R28
 
-```cisco
+```
 show ip sla statistics
 show track
 show route-map PBR-CHOKURDAH
@@ -134,19 +134,38 @@ show ip policy
 Ожидается: обе SLA-операции в состоянии `OK`, оба track в состоянии `Up`, политика `PBR-CHOKURDAH` применена на `Ethernet0/2`.
 
 ![show track и show ip sla](./pbr-1.png)
+![show track и show ip sla](./pbr-2.png)
+![show track и show ip sla](./pbr-3.png)
 
 ### 2. Распределение трафика в штатном режиме
 
 На клиентах (цель — PC1 в Москве, `192.168.0.10`):
 
-```text
+```
 VPC30> trace 192.168.0.10
 VPC31> trace 192.168.0.10
 ```
 
-Ожидается: для VPC30 после R28 следующий хоп — `10.0.23.1` (R26), для VPC31 — `10.0.36.1` (R25).
+![trace с VPC30 и VPC31](./pbr-4.png)
 
-![trace с VPC30 и VPC31](./pbr-2.png)
+Мда...я был уверен что все правильно))) я ожидал VPC30 после R28 следующий хоп — `10.0.23.1` (R26) а  для VPC31 — `10.0.36.1` (R25).
+
+Так, суда по предыдущим скриншотам по всей видимости на R25 интерфейс e0/1 поднялся (up/up), адрес 10.0.36.1/29 назначен. 
+на R28, route-map и policy обе последовательности на месте, ip policy применён на Ethernet0/2.
+Track 1 (линк через R26) в апе.
+Track 2 (линк через R25) в дауне  IP SLA 2 даёт Timeout, 30 неудач, 0 успехов =>  10.0.36.1 с R28 недоступен.
+Счётчики PBR показывают 0 пакето, трафик клиентов вообще не доходит до R28.
+
+
+Со стороны R25 всё сделано, проверим на R28:
+
+```
+show ip interface brief
+ping 10.0.36.1
+```
+![R25](./pbr-5.png)
+
+
 
 ### 3. Отказ линка 1
 
