@@ -131,7 +131,7 @@ show route-map PBR-CHOKURDAH
 show ip policy
 ```
 
-Ожидается: обе SLA-операции в состоянии `OK`, оба track в состоянии `Up`, политика `PBR-CHOKURDAH` применена на `Ethernet0/2`.
+
 
 ![show track и show ip sla](./pbr-1.png)
 ![show track и show ip sla](./pbr-2.png)
